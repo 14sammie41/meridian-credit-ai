@@ -170,7 +170,7 @@ I do not know that 0.5 was the optimal threshold and so I may find that actually
 
 ## Decision 010 - Picking the threshold for evaluation
 **Date:** 25-11-2026
-**Status:** Provisional
+**Status:** Decided
 
 ### Context:
 As you can see from decision 009 we had only looked at the results for our Logistic Regression model at the default threshold which meant I had no fair comparison of data put through the model. In order to determine the final threshold to use for the test set and evaluation I needed to run all of the thresholds explained in decision 009 in order to compare the results and weigh up all the implications of those changes. This process used out-of-fold predictions from the training data in order to preserve the test for the final evaluation.
