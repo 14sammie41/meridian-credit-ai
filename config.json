@@ -1,0 +1,4 @@
+{
+    "decision_threshold": 0.48,
+    "model_path": "models/final_model.joblib"
+}
