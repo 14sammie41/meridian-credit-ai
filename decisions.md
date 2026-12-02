@@ -235,7 +235,7 @@ I have decided to keep the reference points for numerical and binary features as
 ### Limitations or risks:
 Just because it's the most common category, does not mean it doesn't have any bias or is financially neutral, I will document this as I work through. This decision will only change the explanation not the prediction itself.
 
-## Decision 012 - Fairness evaluation methodology
+## Decision 014 - Fairness evaluation methodology
 **Date:** 27-11-2026
 **Status:** Decided
 
