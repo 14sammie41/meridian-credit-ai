@@ -250,3 +250,19 @@ Considering the impact of financial experience, societal inequalities and geogra
 
 ### Limitations or risks:
 Based on the sample size we have it could provide less reliable results than if we had a larger one. There is no way of establishing causation from the analysis. Only evaluating three attributes does limit the scope overall. There is an amount of statistical uncertainty.
+
+## Decision 015 - Numeric field for annual income, ambiguity
+**Date:** 03-12-2026
+**Status:** Decided
+
+### Context:
+When building the application I theorised that there was a risk that some applicants could read `annual income` as only an amount if you're in employment. Although the data dictionary does define it as 'gross' income it did not specify which income sources make 'gross' income.
+
+### Options considered:
+Obviously leaving it is an option, I could make it invalid to put a 0 in but what if someone is living off their savings, or I could explain clearly what gross income means and accept 0 for people who are living off their savings or genuinely don't have any income.
+
+### Decision and reasoning:
+I ensured the explanation for what to put in the `annual_income_gbp` feature was both clear and inclusive with an `info` line and acceptance of 0 as an option.
+
+### Limitations or risks:
+Due to the ambiguity in the data dictionary I could be reading the data incorrectly. This means a different interpretation during training and application could result in innacurate risk predictions for Meridian Credit and potentially read an applicant's situation incorrectly giving them innapropriate lending decisions.

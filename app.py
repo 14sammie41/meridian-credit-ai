@@ -1,0 +1,273 @@
+# This is the main entry point for the application. It will run the application as maintained in 06_final_model_evaluation.ipynb.
+
+from pathlib import Path
+import json
+
+import joblib
+import pandas as pd
+import gradio as gr
+
+repository_root = Path(__file__).resolve().parent
+
+with open(repository_root / "config.json", "r", encoding="utf-8") as f:
+    config = json.load(f)
+
+decision_threshold = config["decision_threshold"]
+
+model_path = repository_root / config["model_path"]
+
+model = joblib.load(model_path)
+
+# Print statement below used temporarily to test the app.
+# print(f"Model loaded from {model_path}. Decision threshold: {decision_threshold}")
+
+# Confirming the correct predictive features have transferred in this model.
+# print(model.feature_names_in_)
+
+def predict_application(
+    employment_status,
+    months_in_current_job,
+    annual_income_gbp,
+    monthly_expenses_gbp,
+    housing_status,
+    years_at_current_address,
+    existing_debt_gbp,
+    num_existing_credit_lines,
+    num_late_payments_24m,
+    credit_history,
+    has_savings_account,
+    savings_balance_gbp,
+    checking_account_status,
+    loan_amount_gbp,
+    loan_term_months,
+    has_guarantor
+):
+    applicant = {
+        "employment_status": employment_status,
+        "months_in_current_job": months_in_current_job,
+        "annual_income_gbp": annual_income_gbp,
+        "monthly_expenses_gbp": monthly_expenses_gbp,
+        "housing_status": housing_status,
+        "years_at_current_address": years_at_current_address,
+        "existing_debt_gbp": existing_debt_gbp,
+        "num_existing_credit_lines": num_existing_credit_lines,
+        "num_late_payments_24m": num_late_payments_24m,
+        "credit_history": credit_history,
+        "has_savings_account": has_savings_account,
+        "savings_balance_gbp": savings_balance_gbp,
+        "checking_account_status": checking_account_status,
+        "loan_amount_gbp": loan_amount_gbp,
+        "loan_term_months": loan_term_months,
+        "has_guarantor": has_guarantor
+    }
+
+    if any(value is None for value in applicant.values()):
+        raise gr.Error("Please ensure all fields have a valid input. All fields are required.")
+    if loan_amount_gbp <= 0:
+        raise gr.Error("Loan amount must be greater than 0.")
+    if loan_term_months <= 0:
+        raise gr.Error("Loan term must be greater than 0.")
+    if any(value < 0 for value in applicant.values() if isinstance(value, (int, float))):
+        raise gr.Error("Numeric fields must not be negative.")
+    if has_savings_account == "No" and savings_balance_gbp != 0:
+        raise gr.Error("If you do not have a savings account, your savings balance must be 0.")
+
+    applicant_df = pd.DataFrame([applicant])
+
+    applicant_probability = model.predict_proba(applicant_df)[0, 1]
+
+    decision = "Declined" if applicant_probability >= decision_threshold else "Approved"
+    
+    return applicant_probability, decision
+
+# Confirming the function works as expected with the test applicant from 04_explainability.ipynb.
+# print(predict_application(
+#     employment_status="Permanent",
+#     months_in_current_job=16,
+#     annual_income_gbp=22010,
+#     monthly_expenses_gbp=2150,
+#     housing_status="Renting",
+#     years_at_current_address=1.2,
+#     existing_debt_gbp=2840,
+#     num_existing_credit_lines=3,
+#     num_late_payments_24m=3,
+#     credit_history="Past delays",
+#     has_savings_account="No",
+#     savings_balance_gbp=0.0,
+#     checking_account_status="500 GBP or more",
+#     loan_amount_gbp=11900,
+#     loan_term_months=48,
+#     has_guarantor="No"
+# ))
+
+# Confirming the function works with synthetic data also.
+# print(predict_application(
+#     employment_status="Permanent",
+#     months_in_current_job=16,
+#     annual_income_gbp=31000,
+#     monthly_expenses_gbp=2150,
+#     housing_status="Owner",
+#     years_at_current_address=9,
+#     existing_debt_gbp=2840,
+#     num_existing_credit_lines=3,
+#     num_late_payments_24m=3,
+#     credit_history="Past delays",
+#     has_savings_account="No",
+#     savings_balance_gbp=0.0,
+#     checking_account_status="500 GBP or more",
+#     loan_amount_gbp=11900,
+#     loan_term_months=48,
+#     has_guarantor="No"
+# ))
+
+with gr.Blocks() as demo:
+    gr.Markdown("# Meridian Credit")
+    gr.Markdown("- This is a demo of a prototype credit application.")
+    with gr.Row():
+        with gr.Column():
+            gr.Markdown("## Applicant Information")
+            gr.Markdown("### Employment Status:")
+            employment_status = gr.Dropdown(
+                choices=["Permanent", "Fixed-term", "Self-employed", "Zero-hours", "Unemployed", "Retired"],
+                label="Select your employment status",
+                value=None,
+            )
+            gr.Markdown("### Months in Current Job:")
+            months_in_current_job = gr.Number(
+                label="Enter the number of months you have been working for your current employer",
+                minimum=0,
+                value=None,
+                precision=0
+            )
+            gr.Markdown("### Gross Annual Income:")
+            annual_income_gbp = gr.Number(
+                label="Enter your gross annual income in GBP",
+                info="Enter your total income before taxes and deductions including any benefits and or pensions recieved.",
+                minimum=0,
+                value=None
+            )
+            gr.Markdown("### Monthly Expenses:")
+            monthly_expenses_gbp = gr.Number(
+                label="Enter your monthly expenses in GBP",
+                minimum=0,
+                value=None
+            )
+            gr.Markdown("### Housing Status:")
+            housing_status = gr.Dropdown(
+                choices=["Owner", "Mortgage", "Renting", "Living with family"],
+                label="Select your housing status",
+                value=None
+            )
+            gr.Markdown("### Years at Current Address:")
+            years_at_current_address = gr.Number(
+                label="Enter the number of years you have been living at your current address",
+                minimum=0,
+                value=None,
+                precision=1
+            )
+            gr.Markdown("### Existing Debt:")
+            existing_debt_gbp = gr.Number(
+                label="Enter the total amount of your existing debt in GBP",
+                minimum=0,
+                value=None
+            )
+            gr.Markdown("### Number of Existing Credit Lines:")
+            num_existing_credit_lines = gr.Number(
+                label="Enter the number of existing credit lines you have",
+                minimum=0,
+                value=None,
+                precision=0
+            )
+            gr.Markdown("### Number of Late Payments:")
+            num_late_payments_24m = gr.Number(
+                label="Enter the number of late payments you have made in the last 24 months",
+                minimum=0,
+                value=None,
+                precision=0
+            )
+            gr.Markdown("### Credit History:")
+            credit_history = gr.Dropdown(
+                choices=["No credits taken", "All paid on time", "Existing credits paid", "Past delays", "Critical account"],
+                label="Select your credit history",
+                value=None
+            )
+            gr.Markdown("### Savings Account:")
+            has_savings_account = gr.Radio(
+                choices=["Yes", "No"],
+                label="Do you have a savings account?",
+                value=None
+            )
+            gr.Markdown("### Savings Balance:")
+            savings_balance_gbp = gr.Number(
+                label="Enter your total savings balance in GBP (if you have answered 'No' to the previous question please enter '0')",
+                minimum=0,
+                value=None
+            )
+            gr.Markdown("### Checking Account Status:")
+            checking_account_status = gr.Dropdown(
+                choices=["No account", "Overdrawn", "0 to 500 GBP", "500 GBP or more"],
+                label="Select your checking account status",
+                value=None
+            )
+            gr.Markdown("### Loan Amount:")
+            loan_amount_gbp = gr.Number(
+                label="Enter the loan amount you are appling for in GBP",
+                minimum=0,
+                value=None
+            )
+            gr.Markdown("### Loan Term:")
+            loan_term_months = gr.Number(
+                label="Enter the loan term in months",
+                minimum=0,
+                value=None,
+                precision=0
+            )
+            gr.Markdown("### Guarantor:")
+            has_guarantor = gr.Radio(
+                choices=["Yes", "No"],
+                label="Do you have a guarantor?",
+                value=None
+            )
+            assess_button = gr.Button("Assess Application")
+
+        with gr.Column():
+            gr.Markdown("## Lending Assessment")
+            gr.Markdown("### Decision Output:")
+            decision_output = gr.Textbox(
+                label="The lending decision will be displayed here",
+                interactive=False
+            )
+            gr.Markdown("### Default Probability Output:")
+            default_probability_output = gr.Textbox(
+                label="The default probability will be displayed here",
+                interactive=False
+            )
+
+        assess_button.click(
+            fn=predict_application,
+            inputs=[
+                employment_status,
+                months_in_current_job,
+                annual_income_gbp,
+                monthly_expenses_gbp,
+                housing_status,
+                years_at_current_address,
+                existing_debt_gbp,
+                num_existing_credit_lines,
+                num_late_payments_24m,
+                credit_history,
+                has_savings_account,
+                savings_balance_gbp,
+                checking_account_status,
+                loan_amount_gbp,
+                loan_term_months,
+                has_guarantor
+            ],
+            outputs=[
+                default_probability_output,
+                decision_output
+            ]
+        )
+
+if __name__ == "__main__":
+    demo.launch()
