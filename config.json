@@ -1,4 +1,10 @@
 {
     "decision_threshold": 0.48,
-    "model_path": "models/final_model.joblib"
+    "model_path": "models/final_model.joblib",
+    "reference_categories": {
+        "employment_status": "Permanent",
+        "housing_status": "Renting",
+        "credit_history": "Existing credits paid",
+        "checking_account_status": "0 to 500 GBP"
+    }
 }

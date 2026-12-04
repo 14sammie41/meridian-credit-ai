@@ -13,6 +13,10 @@ with open(repository_root / "config.json", "r", encoding="utf-8") as f:
     config = json.load(f)
 
 decision_threshold = config["decision_threshold"]
+reference_categories = config["reference_categories"]
+
+# Print statement below used to test the reciept from config.json.
+# print(reference_categories)
 
 model_path = repository_root / config["model_path"]
 
@@ -23,6 +27,28 @@ model = joblib.load(model_path)
 
 # Confirming the correct predictive features have transferred in this model.
 # print(model.feature_names_in_)
+
+def calculate_feature_contributions(applicant_df):
+    transformed_applicant = model.named_steps['preprocessor'].transform(applicant_df)
+    coefficients = model.named_steps["classifier"].coef_
+    feature_names = model.named_steps['preprocessor'].get_feature_names_out()
+    applicant_values_df = pd.DataFrame({
+        "Feature": feature_names,
+        "Transformed Value": transformed_applicant.flatten(),
+        "Coefficient": coefficients.flatten()
+    })
+    applicant_values_df["Contribution"] = (
+        applicant_values_df["Transformed Value"] *
+        applicant_values_df["Coefficient"]
+    )
+    applicant_values_df["Reference Value"] = 0.0
+    for feature, category in reference_categories.items():
+        reference_feature = f"nom__{feature}_{category}"
+
+        applicant_values_df.loc[
+            applicant_values_df["Feature"] == reference_feature,
+            "Reference Value"
+        ] = 1.0
 
 def predict_application(
     employment_status,
