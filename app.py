@@ -67,6 +67,49 @@ def calculate_feature_contributions(applicant_df):
     )["Adjusted Contribution"].sum().reset_index()
     return grouped_contributions
 
+def plain_english_notice(feature_contributions, decision, applicant_df):
+    if decision == "Approved":
+        return "Congratulations! Your loan application has been approved."
+
+    positive_contributions = feature_contributions[
+        feature_contributions["Adjusted Contribution"] > 0
+    ]
+    significant_contributions = positive_contributions[
+        positive_contributions["Adjusted Contribution"] >= 0.2
+    ]
+
+    if len(significant_contributions) < 3:
+        selected_contributions = positive_contributions.nlargest(3, "Adjusted Contribution")
+    else:
+        selected_contributions = significant_contributions.sort_values("Adjusted Contribution", ascending=False)
+
+    if selected_contributions.empty:
+        return "Your loan application has been declined. Unfortunately, we cannot provide specific reasons at this time, please contact a member of our team." 
+    applicant_values = applicant_df.iloc[0].to_dict()
+    feature_explanations = {
+        "employment_status": f"Your employment status of {applicant_values['employment_status']} increased your assessed risk.",
+        "months_in_current_job": f"Your declared {applicant_values['months_in_current_job']:.0f} months in your current job increased your assessed risk.",
+        "annual_income_gbp": f"Your declared annual income of £{applicant_values['annual_income_gbp']:,.0f} increased your assessed risk.",
+        "monthly_expenses_gbp": f"Your declared monthly expenses of £{applicant_values['monthly_expenses_gbp']:,.0f} increased your assessed risk.",
+        "housing_status": f"Your housing status of {applicant_values['housing_status']} increased your assessed risk.",
+        "years_at_current_address": f"Your declared {applicant_values['years_at_current_address']:.1f} years at your current address increased your assessed risk.",
+        "existing_debt_gbp": f"Your declared existing debt of £{applicant_values['existing_debt_gbp']:,.2f} increased your assessed risk.",
+        "num_existing_credit_lines": f"Your declared {applicant_values['num_existing_credit_lines']:.0f} existing credit lines increased your assessed risk.",
+        "num_late_payments_24m": f"Your record of {applicant_values['num_late_payments_24m']:.0f} late payments in the last 24 months increased your assessed risk.",
+        "credit_history": f"Your recorded credit history of {applicant_values['credit_history']} increased your assessed risk.",
+        "has_savings_account": f"{'Having a savings account' if applicant_values['has_savings_account'] == 'Yes' else 'Not having a savings account'} increased your assessed risk.",
+        "savings_balance_gbp": f"Your declared savings balance of £{applicant_values['savings_balance_gbp']:,.2f} increased your assessed risk.",
+        "checking_account_status": f"Your checking account status of {applicant_values['checking_account_status']} increased your assessed risk.",
+        "loan_amount_gbp": f"Your requested loan amount of £{applicant_values['loan_amount_gbp']:,.2f} increased your assessed risk.",
+        "loan_term_months": f"Your requested loan term of {applicant_values['loan_term_months']:.0f} months increased your assessed risk.",
+        "has_guarantor": f"{'Having a guarantor' if applicant_values['has_guarantor'] == 'Yes' else 'Not having a guarantor'} increased your assessed risk."
+    }
+    reasons = []
+    for feature in selected_contributions["Original Feature"]:
+        reasons.append(feature_explanations[feature])
+    notice_reasons = "\n".join(reasons)
+    return f"Your loan application has been declined on this occasion. Please see the factors that contributed to this decision below and should you have any questions please contact a member of our team:\n{notice_reasons}"
+
 def predict_application(
     employment_status,
     months_in_current_job,
@@ -122,8 +165,10 @@ def predict_application(
     decision = "Declined" if applicant_probability >= decision_threshold else "Approved"
 
     feature_contributions = calculate_feature_contributions(applicant_df)
+
+    applicant_notice = plain_english_notice(feature_contributions, decision, applicant_df)
     
-    return applicant_probability, decision, feature_contributions
+    return applicant_probability, decision, feature_contributions, applicant_notice
 
 # Confirming the function works as expected with the test applicant from 04_explainability.ipynb.
 # print(predict_application(
@@ -287,6 +332,11 @@ with gr.Blocks() as demo:
                 label="The default probability will be displayed here",
                 interactive=False
             )
+            gr.Markdown("### Applicant Notice:")
+            applicant_notice_output = gr.Textbox(
+                label="The applicant notice will be displayed here",
+                interactive=False
+            )
             gr.Markdown("### Technical Breakdown:")
             technical_breakdown = gr.Dataframe(
                 label="The technical breakdown of the lending decision explained below",
@@ -316,7 +366,8 @@ with gr.Blocks() as demo:
             outputs=[
                 default_probability_output,
                 decision_output,
-                technical_breakdown
+                technical_breakdown,
+                applicant_notice_output
             ]
         )
 
