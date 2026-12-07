@@ -168,7 +168,7 @@ def predict_application(
 
     applicant_notice = plain_english_notice(feature_contributions, decision, applicant_df)
     
-    return applicant_probability, decision, feature_contributions, applicant_notice
+    return (f"{applicant_probability:.2%}"), decision, feature_contributions, applicant_notice
 
 # Confirming the function works as expected with the test applicant from 04_explainability.ipynb.
 # print(predict_application(
@@ -324,22 +324,23 @@ with gr.Blocks() as demo:
             gr.Markdown("## Lending Assessment")
             gr.Markdown("### Decision Output:")
             decision_output = gr.Textbox(
-                label="The lending decision will be displayed here",
+                label="Your lending decision:",
                 interactive=False
             )
             gr.Markdown("### Default Probability Output:")
             default_probability_output = gr.Textbox(
-                label="The default probability will be displayed here",
+                label="The predicted probability of default in the next 24 months is:",
                 interactive=False
             )
             gr.Markdown("### Applicant Notice:")
             applicant_notice_output = gr.Textbox(
-                label="The applicant notice will be displayed here",
+                label="A plain English explanation of the lending decision is provided below:",
                 interactive=False
             )
             gr.Markdown("### Technical Breakdown:")
+            gr.Markdown("The adjusted contributions of each feature represent log-odds contributions to the model's prediction. Positive contributions increase predicted risk whereas negative contributions reduce predicted risk relative to the reference values. A zero contribution indicates no difference in contribution compared to the chosen reference. The adjusted contributions are calculated by comparing the applicant's feature values to reference values, which represent a baseline scenario.")
             technical_breakdown = gr.Dataframe(
-                label="The technical breakdown of the lending decision explained below",
+                label="The technical breakdown of the lending decision explained below:",
                 interactive=False
             )
 

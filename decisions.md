@@ -205,7 +205,7 @@ There is a significant limitation in that I am choosing to accept a model which 
 
 ## Decision 012 - Explainability technique selection
 **Date:** 26-11-2026
-**Status:** Provisional
+**Status:** Confirmed
 
 ### Context:
 When creating the final application which will be viewable to the applicant I need to be able to explain in plain English, why the model has made the decision that it has. I will also need a technical explanation for the Meridian Credit team to be able to analyse along with the need to audit the decisions the model has made too.
@@ -218,6 +218,10 @@ I did consider using both, having intrinsic feature contributions for my technic
 
 ### Limitations or risks:
 Should the model get more complex in future iterations it would be harder to continue using intrinsic feature contributions as they do really lend themselves to the simpler model type of Logistic Regression meaning the developer in the future has some extra work. Reversing the encoding decisions made thus far will require grouping. Making my own decision about a reference baseline could have unfair influence on interpretations. 
+
+### Implementation and validation
+**Date:** 07-12-2026
+When completing this section I used the same reference applicant as I had in my notebooks to test the application itself in order to ensure the model was producing the same feature contribution results, to six decimal places across the board. The calculations for the technical and plain English explanations use the same `calculate_feature_contributions` initially and then filtering and iterating through that result and the `applicant_df` dataframe together in order to generate a more human readable result. Please see decision 013 below to understand the reference values chosen further.
 
 ## Decision 013 - Selection of reference points for individual feature contributions
 **Date:** 26-11-2026
@@ -282,3 +286,7 @@ I will use a minimum threshold of +0.2 to decide the unfavourable features chose
 
 ### Limitations or risks:
 This is only a provisional design threshold which will need to be tested across multiple scenarios. The contributions in this represent log-odds relative to reference values not actual probability changes. Once tested I will make sure that the application doesn't fake a reason for declines.
+
+### Implementation and testing:
+**Date:** 07-12-2026
+I started by testing with the original applicant from my notebooks which i know is a decline, resulting in a decline with 3 feature contributions in my plain-English notice. Then I ran the synthetic applicant as documented in app.py which is a known accept, this resulted in an accept response as expected alongside a still viewable technical explanation. Next I tweaked the original test applicants information to ensure I got four contributions above the threshold and confirmed my plain-English notification resulted in all four contributions above the threshold being shown. These were all end-to-end application tests. 
