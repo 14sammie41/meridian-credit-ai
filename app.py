@@ -49,6 +49,23 @@ def calculate_feature_contributions(applicant_df):
             applicant_values_df["Feature"] == reference_feature,
             "Reference Value"
         ] = 1.0
+    applicant_values_df["Adjusted Contribution"] = (
+        (applicant_values_df["Transformed Value"] -
+         applicant_values_df["Reference Value"]) *
+         applicant_values_df["Coefficient"]
+    )
+    applicant_values_df["Original Feature"] = (
+        applicant_values_df["Feature"].str.split("__", n=1).str[1]
+    )
+    for feature in reference_categories.keys():
+        applicant_values_df.loc[
+            applicant_values_df["Feature"].str.startswith(f"nom__{feature}_"),
+            "Original Feature"
+        ] = feature
+    grouped_contributions = applicant_values_df.groupby(
+        "Original Feature"
+    )["Adjusted Contribution"].sum().reset_index()
+    return grouped_contributions
 
 def predict_application(
     employment_status,
@@ -103,8 +120,10 @@ def predict_application(
     applicant_probability = model.predict_proba(applicant_df)[0, 1]
 
     decision = "Declined" if applicant_probability >= decision_threshold else "Approved"
+
+    feature_contributions = calculate_feature_contributions(applicant_df)
     
-    return applicant_probability, decision
+    return applicant_probability, decision, feature_contributions
 
 # Confirming the function works as expected with the test applicant from 04_explainability.ipynb.
 # print(predict_application(
@@ -268,6 +287,11 @@ with gr.Blocks() as demo:
                 label="The default probability will be displayed here",
                 interactive=False
             )
+            gr.Markdown("### Technical Breakdown:")
+            technical_breakdown = gr.Dataframe(
+                label="The technical breakdown of the lending decision explained below",
+                interactive=False
+            )
 
         assess_button.click(
             fn=predict_application,
@@ -291,7 +315,8 @@ with gr.Blocks() as demo:
             ],
             outputs=[
                 default_probability_output,
-                decision_output
+                decision_output,
+                technical_breakdown
             ]
         )
 

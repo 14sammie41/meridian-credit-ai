@@ -266,3 +266,19 @@ I ensured the explanation for what to put in the `annual_income_gbp` feature was
 
 ### Limitations or risks:
 Due to the ambiguity in the data dictionary I could be reading the data incorrectly. This means a different interpretation during training and application could result in innacurate risk predictions for Meridian Credit and potentially read an applicant's situation incorrectly giving them innapropriate lending decisions.
+
+## Decision 016 - Applicant notice reason selection
+**Date:** 06-12-2026
+**Status:** Provisional
+
+### Context:
+When designing the reasoning section of the applicants decision I needed it to cover the most influential feature but also not forget the others should the influence be small and accross numerous features.
+
+### Options considered:
+I could either choose to only show one - the most influential - feature or multiples but then I need to find a threshold to work with and a back up should none of the features trigger that threshold.
+
+### Decision and reasoning:
+I will use a minimum threshold of +0.2 to decide the unfavourable features chosen for the notice. I will then have a fallback which will trigger when less than three features meet the threshold, it will then select up to three of the strongest positive contributors. These will ensure that the applicant gets a clear explanation without being overwhelmed by too many features whilst also stopping neutral or favourable contributions being displayed and confusing the applicant.
+
+### Limitations or risks:
+This is only a provisional design threshold which will need to be tested across multiple scenarios. The contributions in this represent log-odds relative to reference values not actual probability changes. Once tested I will make sure that the application doesn't fake a reason for declines.
