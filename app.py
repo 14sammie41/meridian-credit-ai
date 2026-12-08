@@ -170,6 +170,35 @@ def predict_application(
     
     return (f"{applicant_probability:.2%}"), decision, feature_contributions, applicant_notice
 
+# The below code was used to test the applications ability to function with unexpected inputs that either did not meet thresholds or didn/t meet enough thresholds for a detailed plain-English report.
+# Please see decision journal entry 016 for more details.
+
+# test_contributions = pd.DataFrame({
+#     "Original Feature": ["employment_status", "months_in_current_job", "annual_income_gbp", "monthly_expenses_gbp"],
+#     "Adjusted Contribution": [0.25, -0.10, 0.0, 0.05]
+# })
+
+# test_applicant_df = pd.DataFrame([{
+#     "employment_status": "Permanent",
+#     "months_in_current_job": 16,
+#     "annual_income_gbp": 22010,
+#     "monthly_expenses_gbp": 2150,
+#     "housing_status": "Renting",
+#     "years_at_current_address": 1.2,
+#     "existing_debt_gbp": 2840,
+#     "num_existing_credit_lines": 3,
+#     "num_late_payments_24m": 3,
+#     "credit_history": "Past delays",
+#     "has_savings_account": "No",
+#     "savings_balance_gbp": 0.0,
+#     "checking_account_status": "500 GBP or more",
+#     "loan_amount_gbp": 11900,
+#     "loan_term_months": 48,
+#     "has_guarantor": "No"
+# }])
+
+# print(plain_english_notice(test_contributions, "Declined", test_applicant_df))
+
 # Confirming the function works as expected with the test applicant from 04_explainability.ipynb.
 # print(predict_application(
 #     employment_status="Permanent",

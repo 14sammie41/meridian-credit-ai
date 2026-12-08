@@ -273,7 +273,7 @@ Due to the ambiguity in the data dictionary I could be reading the data incorrec
 
 ## Decision 016 - Applicant notice reason selection
 **Date:** 06-12-2026
-**Status:** Provisional
+**Status:** Decided
 
 ### Context:
 When designing the reasoning section of the applicants decision I needed it to cover the most influential feature but also not forget the others should the influence be small and accross numerous features.
@@ -289,4 +289,6 @@ This is only a provisional design threshold which will need to be tested across 
 
 ### Implementation and testing:
 **Date:** 07-12-2026
-I started by testing with the original applicant from my notebooks which i know is a decline, resulting in a decline with 3 feature contributions in my plain-English notice. Then I ran the synthetic applicant as documented in app.py which is a known accept, this resulted in an accept response as expected alongside a still viewable technical explanation. Next I tweaked the original test applicants information to ensure I got four contributions above the threshold and confirmed my plain-English notification resulted in all four contributions above the threshold being shown. These were all end-to-end application tests. 
+I started by testing with the original applicant from my notebooks which I know is a decline, resulting in a decline with 3 feature contributions in my plain-English notice. Then I ran the synthetic applicant as documented in app.py which is a known accept, this resulted in an accept response as expected alongside a still viewable technical explanation. Next I tweaked the original test applicant's information to ensure I got four contributions above the threshold and confirmed my plain-English notification resulted in all four contributions above the threshold being shown. These were all end-to-end application tests.
+**Date:** 08-12-2026
+I used controlled function-level tests to assess the application's ability to manage edge cases as adjusting the input details individually within the live application had a near infinite number of possibilities and would have taken me too long. In doing these tests, I checked if all four contributing factors were below the threshold that the plain-English notice showed those factors, it showed the three strongest contributors as expected. Then I tested, using the same method, if there were no positive contributors at all, the application returned no fabricated reasons and displayed a fallback message as expected. Finally I tested if there was a mixture of positive, negative and neutral contributions, which successfully showed the two positive contributors and left off the neutral and negative ones.
