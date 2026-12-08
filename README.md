@@ -75,14 +75,48 @@
 
 This model will predict the probability of an applicant defaulting in the following 24 months after application. This prototype is designed to eventually be used by both Meridian Credit staff. At this time the prototype is not ready for use in real-life scenarios. Looking back to my fairness findings and final evaluation I would advise further investigation into the models with special consideration to the disparities in region and age. 
 
+### Training Data and Preprocessing:
+
 | Field | Input |
 | --- | --- |
 | Dataset | `data\creditsense_applications.csv` is a database of synthetic data for applicants of CreditSense |
-| Original dataset size | (6000, 27) |
+| Original dataset size | (6000, 27) before processing and then (5582, 27) post processing. |
 | Predictive Features | 16 |
-| Excluded features | application_id, default_within_24m, age_years, sex, marital_status, residency_status, num_dependents, region, loan_purpose, application_channel, previous_application_declined |
-| Missing Data | I chose to exclude all missing data |
-| Categorical Encoding | 
+| Excluded features | application_id, age_years, sex, marital_status, residency_status, num_dependents, region, loan_purpose, application_channel, previous_application_declined |
+| Missing Data | I chose to exclude all rows containing missing values in the `savings_balance_gbp` and `years_at_current_address` features. |
+| Categorical Encoding | One-hot encoding used for nominal features and ordinal encoding for binary Yes/No features. See decision journal entry 003 for further information |
+| Numerical Preprocessing | Used StandardScaler on the training data so the the numerical features could be handled appropriately. |
+| Data Split | I chose to use a 80/20 split on the data retaining 20% of the processed data for testing. Used `random_state=42` for reproducibility. The split was stratified on the target variable. |
+| Class Imbalance | I retained the original class distribution of 26% default, no resampling of class weighting used. Stratified splitting and decision threshold analysis was used. |
+
+### Model Performance:
+
+| Metric | Result |
+| --- | --- |
+| Mean cross-validation ROC-AUC | 0.8212 |
+| Cross-validation Standard Deviation | 0.0173 |
+| Final Test ROC-AUC | 0.8129 |
+| Final Test Accuracy | 79.14% |
+| Accept-all Baseline Accuracy | 74.31% |
+| Precision (default class) | 63.37% |
+| Recall (default class) | 44.60% |
+| F1-Score (default class) | 0.5235 |
+| False Positive Rate | 8.92% |
+| False Negative Rate | 55.40% |
+
+As is explained in more detail in `06_final_model_evaluation` there is a 4.83 percentage point improvement over just accepting everyone. Unfortunately this does not ensure reliability and with concerns surrounding the disparities found in the region and age features alongside my accidental exposure of the test set very early on it would be in Meridian Credit's interest to do more evaluation of the model before deploying it for use with the general public. Also the 55.40% False Negative Rate raises a red flag as the model is missing more than half of all actual defaulters, making me question the model's overall suitability for real lending decsions.
+
+### Explainability:
+
+As the target for Meridian Credit was to be able to clearly explain to their applicants and their staff the reasoning for the model making the decision that it did I needed an explainability technique which reflected that need. I chose Intrinsic Explainability due to the importance of transparency in the financial lending scenario. See decision log entry 012 for further analysis. 
+
+In order to choose individual feature contributions for the final decision it was important that I used some reference points for the explanation layer. Having seen the raw contributions in `04_explainability.ipynb` I determined that numerical and binary features were easily explainable as they were but nominal features which had been one-hot encoded required a point to reference from and the choice I made was to use the most commonly occurring category in each as the reference value. Further details on this are covered in decision journal entry 013.
+
+As the final result of this work also needed a technical explanation for Meridian Credit staff, I used the log-odds relative to the reference values to show that detail in a table. Reference values are zero in the transformed feature space.
+
+Although as you will read in my research notes I had thought about showing both positive and negative contributing factors to the final decision, looking at how many factors can influence a decision and knowing human nature means an applicant is highly unlikely to read the whole explanation, I felt the priority should go to the unfavourable contributions. See decision journal entry 016 for a detailed analysis of this decsion and its testing.
+
+Further to the decision made to show multiple unfavourable contributions in the plain-English notice, it was important to me that any and all declined applicants who did not meet the initial criteria for an applicant notice got some kind of feedback, which meant implementing a fallback mechanism. A minimum threshold of +0.2 is used to decide the unfavourable features in the notice, the fallback then selects up to three of the strongest positive contributors and then when this is not doable a message will request the applicant to contact the team for further details. Please see a combination of decision journal entry 016 for further analysis and subsequent testing.
 
 ### Research notes:
 
