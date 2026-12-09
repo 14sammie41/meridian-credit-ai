@@ -292,3 +292,23 @@ This is only a provisional design threshold which will need to be tested across 
 I started by testing with the original applicant from my notebooks which I know is a decline, resulting in a decline with 3 feature contributions in my plain-English notice. Then I ran the synthetic applicant as documented in app.py which is a known accept, this resulted in an accept response as expected alongside a still viewable technical explanation. Next I tweaked the original test applicant's information to ensure I got four contributions above the threshold and confirmed my plain-English notification resulted in all four contributions above the threshold being shown. These were all end-to-end application tests.
 **Date:** 08-12-2026
 I used controlled function-level tests to assess the application's ability to manage edge cases as adjusting the input details individually within the live application had a near infinite number of possibilities and would have taken me too long. In doing these tests, I checked if all four contributing factors were below the threshold that the plain-English notice showed those factors, it showed the three strongest contributors as expected. Then I tested, using the same method, if there were no positive contributors at all, the application returned no fabricated reasons and displayed a fallback message as expected. Finally I tested if there was a mixture of positive, negative and neutral contributions, which successfully showed the two positive contributors and left off the neutral and negative ones.
+
+## Decision 017 - Measurable Interpretability Constraint
+**Date:** 09-12-2026
+**Status:** Completed
+
+### Context:
+Reviewing my README document I realised I had not done a very thorough job of covering the transparency issue for Meridian Credit and needed to gain some measurable explanation faithfulness.
+
+### Options considered:
+I could choose from a single-applicant validation, sampled validation or a full training-set validation.
+
+### Decision and reasoning:
+I will use all training applicants in a mathematical reconstruction as it does not take much longer to complete, will give a more justifiable result and proof. I expect a 100% pass rate given the single one I ran in `04_explainability.ipynb` and the mathematical properties of Logistic Regression. Please also see log 011 for the measured performance trade-offs. I will use a tolerance of 1e-4, equivalent to 0.01 percentage points.
+
+### Limitations or risks:
+As I am using a reference baseline chosen by me there is a risk of unfair influence over interpretability. This method will give us a mathematical faithfulness result but it will not guarantee human understanding, retrospective formalisation of the constraint. This constraint is being defined retrospectively rather than explicitly from the outset.
+
+### Implementation and testing:
+
+Please see `04_explainability.ipynb` for a full breakdown of the code and process used. I used a function in order to reproduce the verification used for the example applicant used throughout this project but for all of the 4,465 training applicants in order to reconstruct their predicted probability from the adjusted baseline and grouped feature contributions. The results from this showed a 100% pass rate at a tolerance of 1e-4, equivalent to 0.01 percentage points. The final results showed a maximum absolute difference of 3.33e-16 which is significantly lower than my chosen tolerance.

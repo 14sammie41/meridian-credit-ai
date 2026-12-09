@@ -67,7 +67,7 @@
 | Developer | Samantha Spencer |
 | Model Type | Logistic Regression |
 | Prediction Target | default_within_24m |
-| Design Constraint | Intrinsic Explainability, 16 predictive features used. |
+| Design Constraint | Intrinsic Explainability, 16 predictive features used. measurable reconstruction constraint used incuding tolerance and required pass rate |
 | Development Framework | scikit-learn (1.9.0) |
 | Model Status | Prototype |
 | Decision Threshold | 0.48 |
@@ -114,6 +114,8 @@ As the target for Meridian Credit was to be able to clearly explain to their app
 In order to choose individual feature contributions for the final decision it was important that I used some reference points for the explanation layer. Having seen the raw contributions in `04_explainability.ipynb` I determined that numerical and binary features were easily explainable as they were but nominal features which had been one-hot encoded required a point to reference from and the choice I made was to use the most commonly occurring category in each as the reference value. Further details on this are covered in decision journal entry 013.
 
 As the final result of this work also needed a technical explanation for Meridian Credit staff, I used the log-odds relative to the reference values to show that detail in a table. Reference values are zero in the transformed feature space.
+
+I validated all 4,465 training applicants using a measurable reconstruction constraint which had a 100% pass rate within 1e-4. The final results of this showed a maximum absolute difference of 3.33e-16, significantly below my chosen tolerance. Each of the explanations contained 16 grouped features. The fact that I was able to prove mathematical faithfulness does not guarantee human understanding. See decision journal entry 017 and `04_explainability.ipynb` for further information.
 
 Although as you will read in my research notes I had thought about showing both positive and negative contributing factors to the final decision, looking at how many factors can influence a decision and knowing human nature means an applicant is highly unlikely to read the whole explanation, I felt the priority should go to the unfavourable contributions. See decision journal entry 016 for a detailed analysis of this decsion and its testing.
 
