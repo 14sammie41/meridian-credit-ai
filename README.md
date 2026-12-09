@@ -119,6 +119,53 @@ Although as you will read in my research notes I had thought about showing both 
 
 Further to the decision made to show multiple unfavourable contributions in the plain-English notice, it was important to me that any and all declined applicants who did not meet the initial criteria for an applicant notice got some kind of feedback, which meant implementing a fallback mechanism. A minimum threshold of +0.2 is used to decide the unfavourable features in the notice, the fallback then selects up to three of the strongest positive contributors and then when this is not doable a message will request the applicant to contact the team for further details. Please see a combination of decision journal entry 016 for further analysis and subsequent testing.
 
+### Fairness Evaluation Findings:
+
+Please see `05_fairness_evaluation.ipynb` for in depth breakdown of the fairness evaluation. The key take home is that the prototype functions, however the area's I researched, `sex`, `age_years` and `region`, all have disparities which need further review and analysis in order to determine the overall fairness of the model.
+
+I found in just researching the `sex` feature that Women are 3.44 percentage points more exposed to incorrect declined than men and than men are 2.37 percentage points more exposed to incorrect approvals, when comparing false positive rates and false negative rates, this is an equalised odds evaluation. I continued to use the equalised odds approach through the `region` and `age_years` attributes too because the priority in the interest of both Meridian Credit and the applicant was incorrect decisions as the impact of incorrectly declining an applicant could restrict their access to credit in a time of need and incorrectly approving them could put them at risk of financial harm.
+
+Then for `region` the major concerns are regarding False Negative Rates in regional comparison as they are all high for all regions. This disparity showed a 13.64 percentage point difference between the highest observed and lowest observed False Negative Rate. The sample size for Northern Ireland also causes concern as it could cause the error rates to be very sensitive.
+
+Finally the `age_years` findings showed that the applicants vary widely but they heavily cluster between the ages of 34 to 55 meaning choosing group sizes which could be close was difficult, and even when I did choose it was always in the back of my mind that it would be challenging to determine the disparity in age bands for those at the far ends of the spectrum. There was a 14.62 percentage point difference in observed default rate between the 35 and under age band and the 56 and over age band. I observed a consistent reduction in default rate as age increased, although through demographic parity, there was a consistent reduction in predicted decline rates too, the incorrect approvals showed no such consistency, resulting in 56 and over being most exposed and 36 - 45 being least exposed. This was a useful comparison as it showed that the initially observed consistency wasn't true in all cases. So although there is a clear association between different age groups and relative default rates a significant limitation is that the size of the representative groups means that the 56 and over group only has 81 actual defaults meaning one extra False Negative report could create a 1.23 percentage point difference in this dataset. 
+
+### Out-of-scope uses:
+
+This prototype should not yet be used for real lending scenarios due to its observed risks in fairness and its false negative rate of 55.40% in final testing. At this time I would not use it for other purposes outside of theoretically predicting `default_within_24m` at this stage as it needs further investigation. I would not advise using this with real-world applicant data for a demonstration for the reasons previously outlined and due to the data protection and privacy risks.
+
+### Human Oversight:
+
+Given the high risk of the lending environment, human oversight is a must regardless of the final performance of the model. Should an applicant have any further questions on how Meridian Credit made the decision to accept or decline them, that information should be made available to them through as little effort as possible. An applicant could request further information at any point so we should start from the point of being able to explain the decision our model has made as opposed to having to back track. The decision for a member of staff to challenge or override the decision a model has made should always be there as an AI model is not invulnerable, however this should be undertaken by someone with the correct training and knowledge to make that decision. An applicant should have access to contact a member of the team at Meridian Credit for further assistance and support.
+
+### Monitoring Recommendations:
+
+In consideration of future changes to both the financial ecosystem and the lending model itself, the following points should be investigated to ensure the model's performance is still in the interests of the applicant and the business:
+
+- Changes in the economic environment can mean that the training population is no longer representative of the new applicant population, at which point applicant income, debt and employment status should be monitored in order to determine if the model is still appropriate.
+- Whilst monitoring the model, should the error-rates and decline rates change noticeably then disparities, demographic fairness and overall model performance should be investigated to reduce the risk of fairness issues becoming a problem.
+- Missing data has been handled and validation should avoid further missing information but that does not mean it is immune to that problem or application failures etc, keeping on top of these issues will maintain reliable system performance.
+- The risk of using `default_within_24m` is quite simply the length of time - 24 months - to confirm non-default causes results to be delayed, and a lack of outcomes for those applicants who are declined means there is a significant gap in knowledge.
+
+### Ethical and Regulatory Considerations:
+
+1. **EU AI Act - Regulation (EU) 2024/1689**
+    - As Meridian Credit is a UK lender the EU AI act does not automatically apply however it is good practice to follow it. The classification of consumer creditworthiness is high risk AI relating to Annex III, point 5(b).
+    - Given article 10 relating to data and data governance I have undertaken thorough preprocessing, and identified limitations in my dataset and a fairness evaluation.
+    - Article 11 requires the documentation to go with the model - please find this README document, the model card this is in and `decisions.md`.
+    - See Human Oversight in this model card for items relating to article 14.
+    - The above Monitoring Recommendations in this model card are related to article 72.
+2. **FCA - CONC 5.2A.10**
+    - The credit risk outlined in this article is supported by the understanding of the consequences of false negatives on the applicant as explained in Fairness Evaluation Findings in this model card. Incorrectly accepting applicants who then default exposes Meridian Credit to financial risk.
+    - The affordability risk highlighted in this article is is supported by my combination of accuracy and decline rate trends as explained in Fairness Evaluation Findings in this model card.
+    - This model is not ready for real world deployment and does not make for an affordability assessment, that is something which would need to be considered by the wider Meridian Credit team.
+3. **FCA - PRIN 2A**
+    - The UK consumer duty requires Meridian Credit to avoid foreseeable harm to retail customers, this relates to my `05_fairness_evaluation.ipynb` and decision threshold investigation within decision journal entry 010.
+    - This also states that when harm is identified appropriate action must be taken which relates to Monitoring Recommendations within this model card.
+4. **UK GDPR - The Data (Use and Access) Act 2025**
+    - Article 22C safeguards for significant, solely automated decisions involving personal data, enabling individuals to receive information about their decision, make representations about their decisions, get human intervention and contest the decision. To support this human oversight thoughts are outlined above in the model card.
+
+See references below for full link list of the regulations and their details. As this is still only a prototype model using synthetic data regulatory compliance has not been demonstrated however Meridian Credit are working towards this.
+
 ### Research notes:
 
 - We will need to explain the need for human intervention when considering the impact of declines on applicants who are on the cusp. this will also need to be a consideration with fairness taken into account.
@@ -136,3 +183,12 @@ Credit where credit is due: How can we explain AI's role in credit decisions for
 - So i know from a real life perspective that a zero hours contract is high risk unfavourable coefficient makes sense but I would have thought the influence of a permanent position would be greater than unemployed for what I consider to be obvious reasons. Then again with critical account status in credit history, i know that means they have reasonably bad credit and so why does that sway the model less than the amount they are requesting does?
 - Unemployment has a more favourable coefficient than permanent employment does. This is counterintuitive when considering the security that permanent employment should bring. There could be a link with other financial variables that could account for some of this. This needs to be verified.
 - Treating One-Hot encoded values the same way that binary values are treated is not the correct way due to the fact that any one-hot encoded feature having a zero tranformed value does not represent a genuine absense of that category. We must treat them inherently differently. See decision journal entry 013 for more information.
+
+### References:
+
+- https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng
+- https://www.gov.uk/government/publications/data-use-and-access-act-2025-factsheets/data-use-and-access-act-factsheet-uk-gdpr-and-dpa
+- https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/
+- https://handbook.fca.org.uk/handbook/prin2a
+- https://handbook.fca.org.uk/handbook/conc5
+- 
