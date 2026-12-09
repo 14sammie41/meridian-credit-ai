@@ -84,7 +84,7 @@ def plain_english_notice(feature_contributions, decision, applicant_df):
         selected_contributions = significant_contributions.sort_values("Adjusted Contribution", ascending=False)
 
     if selected_contributions.empty:
-        return "Your loan application has been declined. Unfortunately, we cannot provide specific reasons at this time, please contact a member of our team." 
+        return "Your loan application has been declined. Unfortunately, we cannot provide specific reasons at this time, please contact a member of our team. You can request a review of the decision by a member of our team and challenge or correct any innaccurate information." 
     applicant_values = applicant_df.iloc[0].to_dict()
     feature_explanations = {
         "employment_status": f"Your employment status of {applicant_values['employment_status']} increased your assessed risk.",
@@ -108,7 +108,7 @@ def plain_english_notice(feature_contributions, decision, applicant_df):
     for feature in selected_contributions["Original Feature"]:
         reasons.append(feature_explanations[feature])
     notice_reasons = "\n".join(reasons)
-    return f"Your loan application has been declined on this occasion. Please see the factors that contributed to this decision below and should you have any questions please contact a member of our team:\n{notice_reasons}"
+    return f"Your loan application has been declined on this occasion. Please see the factors that contributed to this decision below and should you have any questions please contact a member of our team:\n{notice_reasons}\nYou can request a review of the decision by a member of our team and challenge or correct any innaccurate information."
 
 def predict_application(
     employment_status,
@@ -171,11 +171,12 @@ def predict_application(
     return (f"{applicant_probability:.2%}"), decision, feature_contributions, applicant_notice
 
 # The below code was used to test the applications ability to function with unexpected inputs that either did not meet thresholds or didn/t meet enough thresholds for a detailed plain-English report.
+# This was also used to test the updated plain-English notice referring to the Meridian Credit team for further assistance.
 # Please see decision journal entry 016 for more details.
 
 # test_contributions = pd.DataFrame({
 #     "Original Feature": ["employment_status", "months_in_current_job", "annual_income_gbp", "monthly_expenses_gbp"],
-#     "Adjusted Contribution": [0.25, -0.10, 0.0, 0.05]
+#     "Adjusted Contribution": [0.05, 0.10, 0.0, 0.05]
 # })
 
 # test_applicant_df = pd.DataFrame([{
