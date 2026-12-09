@@ -39,7 +39,7 @@
     - `.venv\Scripts\activate`
 4. Install the dependencies from `requirements.txt` using the following command in the terminal:
     - `python -m pip install -r requirements.txt`
-5. If you want to run the application as is then the above will be sufficient, should you wish to reproduce the training you will need to place the dataset in the `data` directory described in the section above. `C:/Users/user1/OneDrive/Documents/Level 6 (BsC)/AI assignment/meridian-credit-ai/data/creditsense_applications.csv`
+5. If you want to run the application as is then the above will be sufficient, should you wish to reproduce the training you will need to place the dataset in the `data` directory described in the section above. `data/creditsense_applications.csv`
 
 ## Running the Application:
 
@@ -50,9 +50,10 @@
 ## Reproducing the Model:
 
 1. Ensure all above steps from installation and setup and running the application have been completed successfully.
-2. Open `06_final_model_evaluation` using Jupyter Notebook or VS Code with Jupyter support.
-3. Select the appropriate Python environment and run all cells in the notebook in order.
-4. This notebook will train, evaluate and export the model to `models/final_model.joblib`
+2. Install `ipykernel` to enable notebook execution in VS Code using `python -m install ipykernel` in your terminal.
+3. Open `06_final_model_evaluation` using Jupyter Notebook or VS Code with Jupyter support.
+4. Select the appropriate Python environment and run all cells in the notebook in order.
+5. This notebook will train, evaluate and export the model to `models/final_model.joblib`
 - Notebooks 01 - 05 document the development and investigation process but are not required in order to reproduce the final model.
 
 ## Model Card
