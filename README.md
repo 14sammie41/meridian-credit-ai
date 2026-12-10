@@ -165,6 +165,12 @@ In consideration of future changes to both the financial ecosystem and the lendi
     - This also states that when harm is identified appropriate action must be taken which relates to Monitoring Recommendations within this model card.
 4. **UK GDPR - The Data (Use and Access) Act 2025**
     - Article 22C safeguards for significant, solely automated decisions involving personal data, enabling individuals to receive information about their decision, make representations about their decisions, get human intervention and contest the decision. To support this human oversight thoughts are outlined above in the model card.
+5. **Equality Act 2010**
+    - Schedule 3, Part 5, paragraph 20A states that explicitly including consumer credit in financial services can consider age when assesing risk so long as it is relevent to the assessment and comes from a reasonably reliable source. The dataset used for Meridian Credit is synthetic. There was an observed difference in observed default rates between age groups as evidenced in `05_fairness_evaluation.ipynb`. This does not establish relaiable evidence of real-world age-related lending risk. I chose to exclude age from my prediction but retained it for fairness evaluation. 
+    - Section 4 defines protected characteristics which have been managed through my exclusion list as evidenced in my decision journal entry 003 and `05_fairness_evaluation.ipynb`.
+    - Section 13 defines direct dicrimination as less favourable treatment because of a protected characteristic. I excluded protected attributes to try to mitigate this.
+    - Section 19 is for practives that disadvantage protected groups and cannot be objectively justified as proportionate to a legitimate aim. I observed disparities despite excluding protected attributes including women experiencing a 3.44 percentage point higher false positive rate. These disparities warrant further investigation but do not establish unlawful discrimination.
+    - Section 29 prohibits unlawful discrimination in the provision of services. This is a prototype model so not using real data or in real-world use yet.
 
 See references below for full link list of the regulations and their details. As this is still only a prototype model using synthetic data regulatory compliance has not been demonstrated however Meridian Credit are working towards this.
 
@@ -193,4 +199,4 @@ Credit where credit is due: How can we explain AI's role in credit decisions for
 - https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/
 - https://handbook.fca.org.uk/handbook/prin2a
 - https://handbook.fca.org.uk/handbook/conc5
-- 
+- https://www.legislation.gov.uk/ukpga/2010/15/contents
