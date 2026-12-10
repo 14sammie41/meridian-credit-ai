@@ -123,7 +123,7 @@ Further to the decision made to show multiple unfavourable contributions in the 
 
 ### Fairness Evaluation Findings:
 
-Please see `05_fairness_evaluation.ipynb` for in depth breakdown of the fairness evaluation. The key take home is that the prototype functions, however the area's I researched, `sex`, `age_years` and `region`, all have disparities which need further review and analysis in order to determine the overall fairness of the model.
+Please see `05_fairness_evaluation.ipynb` for in depth breakdown of the fairness evaluation. The key take home is that the prototype functions, in the area's I researched, `sex`, `age_years` and `region`, all have disparities which need further review and analysis in order to determine the overall fairness of the model.
 
 I found in just researching the `sex` feature that Women are 3.44 percentage points more exposed to incorrect declined than men and than men are 2.37 percentage points more exposed to incorrect approvals, when comparing false positive rates and false negative rates, this is an equalised odds evaluation. I continued to use the equalised odds approach through the `region` and `age_years` attributes too because the priority in the interest of both Meridian Credit and the applicant was incorrect decisions as the impact of incorrectly declining an applicant could restrict their access to credit in a time of need and incorrectly approving them could put them at risk of financial harm.
 
