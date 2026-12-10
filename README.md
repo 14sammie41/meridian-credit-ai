@@ -192,6 +192,13 @@ Credit where credit is due: How can we explain AI's role in credit decisions for
 - Unemployment has a more favourable coefficient than permanent employment does. This is counterintuitive when considering the security that permanent employment should bring. There could be a link with other financial variables that could account for some of this. This needs to be verified.
 - Treating One-Hot encoded values the same way that binary values are treated is not the correct way due to the fact that any one-hot encoded feature having a zero tranformed value does not represent a genuine absense of that category. We must treat them inherently differently. See decision journal entry 013 for more information.
 
+### AI tools declaration:
+
+- Tools used: OpenAI ChatGPT
+- Purpose: Technical guidance, conceptual understanding, debugging assistance, reviewing decisions, report feedback and project organisation
+- Authorship: I implemented the prototype, made the methodological decisions and authored the technical report.
+- Verification: I reviewed all guidance provided and tested all implementation myself.
+
 ### References:
 
 - https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng
