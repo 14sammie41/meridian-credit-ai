@@ -49,8 +49,8 @@
 
 ## Reproducing the Model:
 
-1. Ensure all above steps from installation and setup and running the application have been completed successfully.
-2. Install `ipykernel` to enable notebook execution in VS Code using `python -m install ipykernel` in your terminal.
+1. Ensure you have completed the Installation and Setup instructions from above.
+2. Install `ipykernel` to enable notebook execution in VS Code using `python -m pip install ipykernel` in your terminal.
 3. Open `06_final_model_evaluation` using Jupyter Notebook or VS Code with Jupyter support.
 4. Select the appropriate Python environment and run all cells in the notebook in order.
 5. This notebook will train, evaluate and export the model to `models/final_model.joblib`
